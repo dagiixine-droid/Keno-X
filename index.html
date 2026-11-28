@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#07050d">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <title>Keno X — Free Practice</title>
 <style>
 :root{--bg:#050309;--panel:#100b1d;--gold:#5aeeff;--gold2:#00e5ff;--green:#00e985;--blue:#42d9ff;--purple:#a77bff;--muted:#9aaba5;--line:#2f155c}
@@ -161,6 +162,55 @@ button:hover:not(:disabled){transform:translateY(-2px)}button:active:not(:disabl
 .pk{min-width:26px;height:26px;padding:0 5px;display:inline-grid;place-items:center;border-radius:50%;border:1px solid #671a61;background:linear-gradient(#160f29,#0a0714);color:#d2f8fd;font-size:11px;font-weight:800}
 .pk.hit{border-color:#c8ffe0;background:radial-gradient(circle at 35% 25%,#b8ffd7,#00e985 65%,#007a42);color:#05200f;box-shadow:0 0 10px #00e985aa;animation:ballPop .35s ease both}
 .hit-count{color:#00e985;font-weight:850}
+
+/* ===== Keno tab: mobile board layout ===== */
+#kenoPanel{--kxf:'Barlow Condensed','Roboto Condensed','Arial Narrow',Impact,sans-serif;max-width:560px;margin-left:auto;margin-right:auto}
+#countdownCard{display:block;text-align:center;border:0;background:none;padding:0 0 8px;margin:0 0 4px}
+#countdownCard .countdown-time{font-family:var(--kxf);font-size:36px;font-weight:600;letter-spacing:8px;padding-left:8px;color:#e9fbff;line-height:1.1;text-shadow:0 0 16px #00e5ff55}
+.kx-cd-meta{margin-top:2px}.kx-cd-meta .countdown-label{font-size:10px;letter-spacing:2px}.kx-cd-meta .countdown-note{font-size:10px;color:#8d83b3}
+.kx-hero{position:relative;display:flex;align-items:center;gap:14px;margin:10px 0 0;padding:14px 14px 14px 128px;min-height:104px;border:1px solid #2b2150;border-radius:16px;background:radial-gradient(ellipse at 20% 40%,#1a1236 0,#0f0b1f 60%,#0a0716 100%);box-shadow:inset 0 0 30px #000a,0 0 18px #00e5ff10}
+.kx-balls{position:absolute;left:8px;top:-12px;width:116px;height:122px;pointer-events:none}
+.kx-ball{position:absolute;border-radius:50%;display:grid;place-items:center;font-family:var(--kxf);font-weight:700;color:#e9fbff;background:radial-gradient(circle at 35% 25%,#3a2d63,#150f2c 70%);border:2px solid #7566aa;box-shadow:0 4px 10px #000a,inset 0 -5px 9px #0009}
+.kx-ball.sm{left:0;top:18px;width:36px;height:36px;font-size:15px}
+.kx-ball.md{left:36px;top:4px;width:52px;height:52px;font-size:24px}
+.kx-ball.lg{left:6px;top:42px;width:76px;height:76px;font-size:44px;color:#080020;background:radial-gradient(circle at 35% 25%,#a4f6ff,#00e5ff 62%,#8d0081);border:3px solid #b8f8ff;box-shadow:0 0 18px #00e5ff99,0 0 36px #00e5ff44,inset 0 1px #fff9,inset 0 -6px 12px #3a004a88;text-shadow:0 1px 0 #ffffff80}
+.kx-ball.lg.bump{animation:bigPop .35s cubic-bezier(.2,.9,.25,1.2)}
+.kx-hero-text{min-width:0}.kx-hero-title{font-family:var(--kxf);font-size:25px;font-weight:700;color:#f2fdff;line-height:1.1}.kx-hero-sub{margin-top:5px;font-size:17px;font-weight:700;color:#2dffa3;font-family:var(--kxf);overflow-wrap:anywhere}
+.kx-help{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:1px solid #1d5a56;background:#0b2a2c;color:#2dffa3;font-size:20px;font-weight:800}
+.kx-helpbox{margin-top:8px;padding:11px 13px;border:1px solid #2b2150;border-radius:12px;background:#0d0a19;color:#c4baf0;font-size:12.5px;line-height:1.55}
+.kx-status{margin:8px 2px 0;font-size:12px;color:#9aaba5;text-align:center}
+#kenoPanel .draw-stage{margin-top:10px}
+.kx-layout{display:block;margin-top:12px}.kx-layout .stack{display:block}
+#numberGrid{grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+:where(#numberGrid) .num{position:relative;aspect-ratio:1/.98;border-radius:7px;border:1px solid #2a2150;background:linear-gradient(#211a3d,#151030);color:#b7bfd6;font-family:var(--kxf);font-weight:600;font-size:clamp(14px,4.4vw,21px);padding:0;box-shadow:inset 0 1px #ffffff10}
+#numberGrid .num:hover{transform:none}
+#numberGrid .num.selected{color:#090024;background:linear-gradient(145deg,#a0f5ff,#26e9ff 60%,#d300c2);border-color:#fff;animation:none;transform:none;box-shadow:0 0 12px #3df2ffaa}
+#numberGrid .num.hot:before,#numberGrid .num.cold:after{content:'';position:absolute;top:3px;width:6px;height:6px;border-radius:50%}
+#numberGrid .num.hot:before{left:3px;background:#ff5d73;box-shadow:0 0 5px #ff5d73}
+#numberGrid .num.cold:after{right:3px;background:#3db7ff;box-shadow:0 0 5px #3db7ff}
+.kx-legend{display:flex;gap:14px;align-items:center;margin-top:8px;font-size:11px;color:#9a90c4}.kx-legend em{margin-left:auto;font-style:normal;color:#6f6699}.kd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.kd.hot{background:#ff5d73}.kd.cold{background:#3db7ff}
+.kx-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}.kx-sel{font-size:12px;color:#a79bd0}.kx-sel b{color:#7ff1ff}.kx-sel small{color:#8d83b3;margin-left:4px}.kx-tool-btns{display:flex;gap:6px}.kx-tool-btns .pill{padding:7px 12px}
+.kx-stake{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin-top:12px;backdrop-filter:none}
+.kx-stake .stake-bal{display:block;text-align:right;margin-bottom:6px}
+.kx-betrow{display:flex;gap:8px;align-items:stretch}
+.kx-stepper{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;border:1px solid #2b2150;border-radius:12px;background:#0d0a19;padding:4px 6px;min-height:60px}
+.kx-stepper button{background:none;border:0;color:#7f6fb0;font-size:36px;line-height:1;width:44px;height:48px;font-weight:600}
+.kx-stepper button:active{color:#3df2ff}
+.kx-mid{display:flex;align-items:baseline;justify-content:center;gap:8px;min-width:0}
+.kx-mid input{width:86px;background:none;border:0;padding:0;color:#fff;font-family:var(--kxf);font-size:32px;font-weight:600;text-align:center;-moz-appearance:textfield;appearance:textfield}
+.kx-mid input::-webkit-outer-spin-button,.kx-mid input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.kx-mid input:focus{outline:none}
+.kx-mid small{font-size:10px;font-weight:800;color:#b9a8e8;letter-spacing:.5px}
+.kx-mini{width:74px;border:1px solid #2b2150;border-radius:12px;background:#0d0a19;color:#3df2ff;font-family:var(--kxf);font-size:26px;font-weight:700;letter-spacing:1px}
+.kx-mini:active{background:#13203a}
+#playBtn{margin-top:10px;padding:14px;font-family:var(--kxf);font-size:30px;letter-spacing:1px;text-transform:uppercase}
+.kx-stake .stake-note{text-align:center;margin-top:8px}
+.kx-tabs{display:flex;gap:4px;margin-top:18px;border-bottom:1px solid #261d47;overflow-x:auto}
+.kx-tab{position:relative;flex:1;background:none;border:0;border-bottom:2px solid transparent;color:#9d92c8;font-family:var(--kxf);font-weight:600;font-size:19px;letter-spacing:.4px;padding:10px 6px;text-transform:uppercase;white-space:nowrap}
+.kx-tab.on{color:#3df2ff;border-bottom-color:#3df2ff}
+.kx-dot{position:absolute;top:8px;right:6px;width:8px;height:8px;border-radius:50%;background:#00e985;box-shadow:0 0 8px #00e985}
+.kx-panel{margin-top:12px}.kx-panel[hidden]{display:none}
+.kx-drawstatus{font-size:13px;color:#aab5ad;margin-bottom:6px}
+@media(max-width:700px){.kx-hero-title{font-size:22px}.kx-tab{font-size:17px}}
 </style>
 </head>
 <body>
@@ -242,52 +292,68 @@ button:hover:not(:disabled){transform:translateY(-2px)}button:active:not(:disabl
   <section id="kenoPanel" hidden>
   <section class="card" id="registrationGate" style="margin-bottom:14px">
     <h3>🔒 Log in to play</h3>
-    <p class="sub" style="line-height:1.6;margin:0">Create an account or log in with your email in the <b>Wallet</b> tab, then come back here to play.</p>
+    <p class="sub" style="line-height:1.6;margin:0">Create an account or log in in the <b>Wallet</b> tab, then come back here to play.</p>
     <button class="pill" type="button" id="gateWalletBtn" style="margin-top:10px">Go to Wallet →</button>
   </section>
   <section class="countdown-card" id="countdownCard" aria-live="polite">
-    <div><div class="countdown-label">⏱ NEXT DRAW STARTS IN</div><div class="countdown-note" id="timerNote">Choose numbers and join during the countdown</div></div>
     <div class="countdown-time" id="countdown">01:00</div>
+    <div class="kx-cd-meta"><div class="countdown-label">⏱ NEXT DRAW STARTS IN</div><div class="countdown-note" id="timerNote">Choose numbers and join during the countdown</div></div>
   </section>
-  <section class="card" style="margin-bottom:14px">
-    <h3>🌐 Scheduled Keno draw <span style="float:right;color:#a8b4aa;font-size:12px">20 numbers • 1/sec</span></h3>
-    <div id="scheduledStatus" class="sub" aria-live="polite">The 60-second entry window is open. Join the next draw with your picks.</div>
+
+  <section class="kx-hero" id="kxHero">
+    <div class="kx-balls" aria-hidden="true"><span class="kx-ball sm">80</span><span class="kx-ball md">5</span><span class="kx-ball lg" id="heroBall">0</span></div>
+    <div class="kx-hero-text"><div class="kx-hero-title" id="heroTitle">Choose up to 5 numbers</div><div class="kx-hero-sub" id="heroSub">From 1 to 80</div></div>
+    <button class="kx-help" id="kxHelpBtn" type="button" aria-label="How to play" aria-expanded="false">?</button>
+  </section>
+  <div class="kx-helpbox" id="kxHelp" hidden>Pick 1–5 numbers from 1 to 80, set your stake and press the green button before the timer runs out. 20 numbers are drawn, one per second. The more of your numbers match, the more you win — see the payout table under the <b>Game</b> tab.</div>
+  <div id="scheduledStatus" class="kx-status" aria-live="polite">The 60-second entry window is open. Join the next draw with your picks.</div>
     <div class="draw-stage" id="drawStage" hidden>
       <svg class="draw-swirl" viewBox="0 0 400 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#5aeeff" stroke-linecap="round"><path d="M 200 -10 A 108 108 0 0 1 308 96" stroke-width="2.5"/><path d="M 308 96 A 108 108 0 0 1 250 190" stroke-width="1.5" opacity=".6"/><path d="M 92 96 A 108 108 0 0 1 200 -12" stroke-width="2" opacity=".8"/><path d="M 120 190 A 108 108 0 0 0 220 204" stroke-width="2.5"/><path d="M 140 70 A 64 64 0 0 1 200 32" stroke-width="2" opacity=".7"/><path d="M 264 130 A 64 64 0 0 1 200 160" stroke-width="1.5" opacity=".6"/></g></svg>
       <div class="draw-count" id="drawCounter">00 / 20</div>
       <div class="big-ball idle" id="bigBall" aria-live="polite"><span id="bigBallNum">?</span></div>
       <div class="drawballs" id="drawBalls" aria-live="polite" aria-label="Scheduled demo numbers revealed one at a time"></div>
     </div>
-  </section>
-  <main class="layout" id="kenoGame">
-    <section class="card" id="pickCard">
-      <h3>Choose your numbers <span style="float:right;color:#a8b4aa;font-size:12px" id="picked">0 / 5 selected</span></h3>
-      <div class="sub">Pick 1–5 numbers from 1 to 80.</div>
+
+  <main class="layout kx-layout" id="kenoGame">
+    <section id="pickCard" class="kx-board">
       <div class="grid" id="numberGrid" aria-label="Keno number grid"></div>
-      <div class="controls"><span class="pill">Selected: <strong id="selectedList">—</strong></span><button class="pill" id="clearBtn">Clear selection</button><button class="pill" id="randomBtn">🎲 Random picks</button></div>
+      <div class="kx-legend" id="kxLegend" hidden><span><i class="kd hot"></i>Hot</span><span><i class="kd cold"></i>Cold</span><em>last 20 draws</em></div>
+      <div class="kx-tools"><span class="kx-sel">Selected: <b id="selectedList">—</b> <small id="picked">0 / 5 selected</small></span><span class="kx-tool-btns"><button class="pill" id="clearBtn" type="button">Clear</button><button class="pill" id="randomBtn" type="button">🎲 Random</button></span></div>
     </section>
     <aside class="stack">
-      <section class="card" id="stakeCard">
-        <h3>🎟️ Stake <span class="stake-bal" id="stakeBalance" hidden></span></h3>
-        <div class="field"><label for="bet">Stake amount </label><input id="bet" type="number" min="10" max="500" step="10" value="50" inputmode="numeric"></div>
-        <div class="quick"><button type="button" data-bet="10">10</button><button type="button" data-bet="50">50</button><button type="button" data-bet="100">100</button><button type="button" data-bet="250">250</button><button type="button" data-bet="500">500</button></div>
+      <section id="stakeCard" class="kx-stake">
+        <span class="stake-bal" id="stakeBalance" hidden></span>
+        <div class="kx-betrow">
+          <div class="kx-stepper"><button type="button" id="betMinus" aria-label="Decrease stake">−</button><div class="kx-mid"><input id="bet" type="number" min="10" max="500" step="10" value="50" inputmode="numeric" aria-label="Stake amount"><small>CREDITS</small></div><button type="button" id="betPlus" aria-label="Increase stake">+</button></div>
+          <button type="button" class="kx-mini" id="betX2">X2</button>
+          <button type="button" class="kx-mini" id="betMax">MAX</button>
+        </div>
+        <button class="greenbtn" id="playBtn" type="button">▶ Join next draw</button>
         <div class="stake-note" id="syncStatus" hidden style="font-weight:700"></div>
-        <div class="stake-note" id="stakeNote">Min 10 • Max 500 credits. Your balance changes after the draw: a win adds your profit, a loss removes your stake.</div>
-        <div class="stat" style="margin-top:12px"><span>Numbers picked</span><strong id="pickCount">0</strong></div>
-        <div class="stat"><span>Your stake</span><strong id="stakeShown">50</strong></div>
-        <div class="stat"><span>Games played</span><strong id="gamesShown">—</strong></div>
-        <div class="stat"><span>Max possible win</span><strong id="maxWin">—</strong></div>
+        <div class="stake-note" id="stakeNote">Min 10 • Max 500 credits. A win adds your profit, a loss removes your stake after the draw.</div>
         <div class="entries" id="entriesList" hidden></div>
-        <div class="paytable" id="paytable"></div>
-        <button class="greenbtn" id="playBtn" style="margin-top:14px">▶ Join next draw</button>
-      </section>
-      <section class="card">
-        <h3>✨ Draw results</h3>
-        <div id="drawStatus" style="font-size:13px;color:#aab5ad">Your latest draw will appear here.</div>
-        <div class="result" id="result"></div>
       </section>
     </aside>
   </main>
+
+  <nav class="kx-tabs" id="kxTabs" role="tablist" aria-label="Keno sections">
+    <button class="kx-tab on" role="tab" data-kxtab="game" type="button">▶ Game</button>
+    <button class="kx-tab" role="tab" data-kxtab="results" type="button">✔ Results<i class="kx-dot" id="kxResDot" hidden></i></button>
+    <button class="kx-tab" role="tab" data-kxtab="stats" type="button">◢ Statistics</button>
+  </nav>
+  <div class="kx-panel" id="kxPanelGame" data-kxpanel="game"><div class="paytable" id="paytable"></div></div>
+  <div class="kx-panel" id="kxPanelResults" data-kxpanel="results" hidden>
+    <div id="drawStatus" class="kx-drawstatus">Your latest draw will appear here.</div>
+    <div class="result" id="result"></div>
+  </div>
+  <div class="kx-panel" id="kxPanelStats" data-kxpanel="stats" hidden>
+    <div class="stat"><span>Numbers picked</span><strong id="pickCount">0</strong></div>
+    <div class="stat"><span>Your stake</span><strong id="stakeShown">50</strong></div>
+    <div class="stat"><span>Games played</span><strong id="gamesShown">—</strong></div>
+    <div class="stat"><span>Max possible win</span><strong id="maxWin">—</strong></div>
+    <div class="stat"><span>Hot numbers</span><strong id="kxHotList">—</strong></div>
+    <div class="stat"><span>Cold numbers</span><strong id="kxColdList">—</strong></div>
+  </div>
   </section>
 
 
@@ -1233,7 +1299,7 @@ function applyAccessState(){
   const gate=document.getElementById('registrationGate');if(gate)gate.hidden=ok;
   document.querySelectorAll('#numberGrid .num, #clearBtn, #randomBtn, #bet, [data-bet]').forEach(el=>{el.disabled=!ok;});
   const play=document.getElementById('playBtn');
-  if(play){play.disabled=!ok;play.textContent=ok?joinLabel():'🔒 Log in with your email first';}
+  if(play){play.disabled=!ok;play.textContent=ok?joinLabel():'🔒 Log in first';}
   const homeStart=document.getElementById('startKenoBtn');
   if(homeStart){homeStart.disabled=!ok;homeStart.textContent=ok?'Start playing in Keno →':'Log in to play';}
   if(typeof updateStakeUI==='function')updateStakeUI();
@@ -1744,6 +1810,72 @@ renderWalletStats();
     if(Date.now()-last<4000)return;
     if(res.querySelector('.win-line')&&res.textContent.indexOf('\u{1F389}')>-1){last=Date.now();burst()}
   }).observe(res,{childList:true});
+})();
+</script>
+<script>
+/* Keno X: board-style Keno tab (hero ball, bet stepper, hot/cold dots, tabs) */
+(function(){
+  try{
+    const $=id=>document.getElementById(id);
+    // hero
+    function hero(){
+      const n=selected.size,max=(typeof MAX_PICKS!=='undefined'?MAX_PICKS:5);
+      const b=$('heroBall');if(b){const was=b.textContent;b.textContent=n;if(was!==String(n)){b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');}}
+      $('heroTitle').textContent=n>=max?'Ready — '+n+' numbers picked':'Choose up to '+max+' numbers';
+      $('heroSub').textContent=n?'Picked: '+[...selected].sort((a,c)=>a-c).join(', '):'From 1 to 80';
+    }
+    const baseUpdate=window.updatePicks;
+    window.updatePicks=function(){const r=baseUpdate.apply(this,arguments);hero();return r};
+    hero();
+    $('kxHelpBtn').addEventListener('click',()=>{const h=$('kxHelp');h.hidden=!h.hidden;$('kxHelpBtn').setAttribute('aria-expanded',String(!h.hidden));});
+    // stake stepper
+    const bet=$('bet');
+    function setBet(v){
+      if(bet.disabled)return;
+      const lo=MIN_STAKE,hi=MAX_STAKE;
+      v=Math.max(lo,Math.min(hi,Math.round(v/10)*10));
+      bet.value=v;updateStakeUI();
+    }
+    const cur=()=>readStake()||MIN_STAKE;
+    $('betMinus').addEventListener('click',()=>setBet(cur()-10));
+    $('betPlus').addEventListener('click',()=>setBet(cur()+10));
+    $('betX2').addEventListener('click',()=>setBet(cur()*2));
+    $('betMax').addEventListener('click',()=>setBet(typeof balance==='number'&&balance>=MIN_STAKE?Math.min(MAX_STAKE,Math.floor(balance/10)*10):MAX_STAKE));
+    document.querySelectorAll('#betMinus,#betPlus,#betX2,#betMax').forEach(el=>{el.disabled=bet.disabled;});
+    new MutationObserver(()=>{document.querySelectorAll('#betMinus,#betPlus,#betX2,#betMax').forEach(el=>{el.disabled=bet.disabled;});}).observe(bet,{attributes:true,attributeFilter:['disabled']});
+    // hot / cold dots from the recent completed draws
+    let hcKey='';
+    function hotCold(){
+      const games=(typeof recentDemoGames!=='undefined'?recentDemoGames:[]).slice(0,20);
+      const key=games.length+':'+(games[0]?games[0].round:'');
+      if(key===hcKey)return;hcKey=key;
+      const lg=$('kxLegend');if(lg)lg.hidden=!games.length;
+      const btns=document.querySelectorAll('#numberGrid .num');
+      btns.forEach(b=>b.classList.remove('hot','cold'));
+      if(!games.length){$('kxHotList').textContent='—';$('kxColdList').textContent='—';return;}
+      const cnt=Array(81).fill(0);games.forEach(g=>g.numbers.forEach(n=>{cnt[n]++}));
+      const nums=Array.from({length:80},(_,i)=>i+1);
+      const hot=nums.filter(n=>cnt[n]>0).sort((a,c)=>cnt[c]-cnt[a]||a-c).slice(0,5);
+      const cold=nums.filter(n=>!hot.includes(n)).sort((a,c)=>cnt[a]-cnt[c]||((a*37+games.length)%80)-((c*37+games.length)%80)).slice(0,5);
+      hot.forEach(n=>btns[n-1]&&btns[n-1].classList.add('hot'));
+      cold.forEach(n=>btns[n-1]&&btns[n-1].classList.add('cold'));
+      $('kxHotList').textContent=hot.sort((a,c)=>a-c).join(', ')||'—';
+      $('kxColdList').textContent=cold.sort((a,c)=>a-c).join(', ')||'—';
+    }
+    hotCold();setInterval(hotCold,1500);
+    // tabs
+    function showTab(name){
+      document.querySelectorAll('.kx-tab').forEach(t=>t.classList.toggle('on',t.dataset.kxtab===name));
+      document.querySelectorAll('.kx-panel').forEach(p=>{p.hidden=p.dataset.kxpanel!==name;});
+      if(name==='results')$('kxResDot').hidden=true;
+    }
+    document.querySelectorAll('.kx-tab').forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.kxtab)));
+    const res=$('result');
+    if(res)new MutationObserver(()=>{
+      if(res.classList.contains('show')){showTab('results');}
+      else{showTab('game');}
+    }).observe(res,{attributes:true,attributeFilter:['class']});
+  }catch(err){console.warn('Keno board layout setup failed:',err)}
 })();
 </script>
 </body></html>
