@@ -211,6 +211,30 @@ button:hover:not(:disabled){transform:translateY(-2px)}button:active:not(:disabl
 .kx-panel{margin-top:12px}.kx-panel[hidden]{display:none}
 .kx-drawstatus{font-size:13px;color:#aab5ad;margin-bottom:6px}
 @media(max-width:700px){.kx-hero-title{font-size:22px}.kx-tab{font-size:17px}}
+
+/* ===== Phone-standard display ===== */
+html{-webkit-text-size-adjust:100%}
+.app{max-width:480px}
+.nav{width:min(100%,480px)}
+#kenoPanel{max-width:none}
+.kx-hero{padding-right:58px}
+.kx-mid{flex:1;position:relative;justify-content:center}
+.kx-mid small{position:absolute;right:4px;bottom:12px}
+.kx-mid input{width:100px}
+.kx-stepper{min-height:56px}
+.kx-mini{width:70px;min-height:56px}
+#playBtn{font-size:34px;padding:12px;border-radius:12px;box-shadow:0 6px 18px #00db7840,inset 0 1px #ffffff55}
+.kx-tabs{gap:0;margin-top:16px;justify-content:space-between}
+.kx-tab{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:5px;font-size:15px;padding:11px 4px;min-width:0}
+.kx-tab svg{flex:0 0 auto}
+.kx-tab span{overflow:hidden;text-overflow:ellipsis}
+.kx-history{display:grid;gap:8px}
+.kx-hrow{padding:10px 12px;border:1px solid #2b2150;border-radius:12px;background:#0d0a19}
+.kx-hrow b{font-family:var(--kxf);font-size:16px;color:#7ff1ff}.kx-hrow small{float:right;color:#8d83b3;font-size:11px}
+.kx-hballs{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.kx-hballs i{font-style:normal;min-width:26px;height:26px;padding:0 3px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 25%,#3a2d63,#150f2c 70%);border:1px solid #6a5aa0;color:#e9fbff;font-family:var(--kxf);font-weight:600;font-size:14px}
+.kx-empty{padding:16px;text-align:center;color:#8d83b3;font-size:12.5px}
+@media(max-width:380px){.kx-tab{font-size:13px;gap:3px}.kx-tab svg{width:15px;height:15px}.kx-mini{width:60px;font-size:22px}}
 </style>
 </head>
 <body>
@@ -328,7 +352,7 @@ button:hover:not(:disabled){transform:translateY(-2px)}button:active:not(:disabl
           <button type="button" class="kx-mini" id="betX2">X2</button>
           <button type="button" class="kx-mini" id="betMax">MAX</button>
         </div>
-        <button class="greenbtn" id="playBtn" type="button">▶ Join next draw</button>
+        <button class="greenbtn" id="playBtn" type="button">BET</button>
         <div class="stake-note" id="syncStatus" hidden style="font-weight:700"></div>
         <div class="stake-note" id="stakeNote">Min 10 • Max 500 credits. A win adds your profit, a loss removes your stake after the draw.</div>
         <div class="entries" id="entriesList" hidden></div>
@@ -337,11 +361,13 @@ button:hover:not(:disabled){transform:translateY(-2px)}button:active:not(:disabl
   </main>
 
   <nav class="kx-tabs" id="kxTabs" role="tablist" aria-label="Keno sections">
-    <button class="kx-tab on" role="tab" data-kxtab="game" type="button">▶ Game</button>
-    <button class="kx-tab" role="tab" data-kxtab="results" type="button">✔ Results<i class="kx-dot" id="kxResDot" hidden></i></button>
-    <button class="kx-tab" role="tab" data-kxtab="stats" type="button">◢ Statistics</button>
+    <button class="kx-tab on" role="tab" data-kxtab="game" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg><span>Game</span></button>
+    <button class="kx-tab" role="tab" data-kxtab="history" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M13 3a9 9 0 1 0 9 9h-3a6 6 0 1 1-6-6v3l5-4-5-4z"/><path d="M12 8v5l4 2 .8-1.4-3.3-1.7V8z"/></svg><span>History</span></button>
+    <button class="kx-tab" role="tab" data-kxtab="results" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><span>Results</span><i class="kx-dot" id="kxResDot" hidden></i></button>
+    <button class="kx-tab" role="tab" data-kxtab="stats" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 4h3v13h13v3H4z"/><path d="M10 10l4 4 6-8v10H10z"/></svg><span>Statistics</span></button>
   </nav>
   <div class="kx-panel" id="kxPanelGame" data-kxpanel="game"><div class="paytable" id="paytable"></div></div>
+  <div class="kx-panel" id="kxPanelHistory" data-kxpanel="history" hidden><div id="kxHistory" class="kx-history"><div class="kx-empty">No completed draws yet. Finished rounds will be listed here.</div></div></div>
   <div class="kx-panel" id="kxPanelResults" data-kxpanel="results" hidden>
     <div id="drawStatus" class="kx-drawstatus">Your latest draw will appear here.</div>
     <div class="result" id="result"></div>
@@ -684,7 +710,7 @@ async function syncBalanceFromServer(){
 function addToBalance(mode,delta){balance=Math.max(0,balance+delta);if(walletUserId)setPendingDelta(walletUserId,pendingDelta(walletUserId)+delta);renderModeBalance();persistBalance();}
 function pendingStake(mode){return queuedEntries.filter(e=>!mode||e.mode===mode).reduce((t,e)=>t+e.stake,0)}
 function availableBalance(){return Math.max(0,balance-pendingStake())}
-function joinLabel(){const n=queuedEntries.length;return n?`▶ Add another entry (${n} joined)`:'▶ Join next draw'}
+function joinLabel(){const n=queuedEntries.length;return n?`BET AGAIN (${n})`:'BET'}
 function renderEntries(){
   const host=document.getElementById('entriesList');if(!host)return;
   host.innerHTML='';
@@ -1863,11 +1889,19 @@ renderWalletStats();
       $('kxColdList').textContent=cold.sort((a,c)=>a-c).join(', ')||'—';
     }
     hotCold();setInterval(hotCold,1500);
+    // history list from completed draws
+    function renderHistory(){
+      const host=$('kxHistory');if(!host)return;
+      const games=(typeof recentDemoGames!=='undefined'?recentDemoGames:[]).slice(0,20);
+      if(!games.length){host.innerHTML='<div class="kx-empty">No completed draws yet. Finished rounds will be listed here.</div>';return;}
+      host.innerHTML=games.map(g=>`<div class="kx-hrow"><b>Round #${g.round}</b>${g.completedAt?`<small>${new Date(g.completedAt).toUTCString().slice(17,25)} UTC</small>`:''}<div class="kx-hballs">${g.numbers.slice().sort((a,c)=>a-c).map(n=>`<i>${n}</i>`).join('')}</div></div>`).join('');
+    }
     // tabs
     function showTab(name){
       document.querySelectorAll('.kx-tab').forEach(t=>t.classList.toggle('on',t.dataset.kxtab===name));
       document.querySelectorAll('.kx-panel').forEach(p=>{p.hidden=p.dataset.kxpanel!==name;});
       if(name==='results')$('kxResDot').hidden=true;
+      if(name==='history')renderHistory();
     }
     document.querySelectorAll('.kx-tab').forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.kxtab)));
     const res=$('result');
