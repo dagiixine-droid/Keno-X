@@ -287,7 +287,7 @@ html{-webkit-text-size-adjust:100%}
       </div>
       <div id="loginPanel" role="tabpanel" aria-labelledby="loginTabBtn">
           <form id="loginForm" class="account-form" autocomplete="on">
-            <label>Username<input id="loginEmail" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Your username" required></label>
+            <label>Username<input id="loginEmail" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Username or email" required></label>
             <label>Password<input id="loginPassword" name="current-password" type="password" autocomplete="current-password" required></label>
             <button class="goldbtn" id="loginBtn" type="submit">Login</button>
             <button class="pill" id="resendBtn" type="button" hidden>Resend verification email</button>
@@ -296,11 +296,12 @@ html{-webkit-text-size-adjust:100%}
       <div id="registerPanel" role="tabpanel" aria-labelledby="registerTabBtn" hidden>
         <form id="registerForm" class="account-form">
             <label>Username<input id="regUsername" name="username" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. Abebe_12" required></label>
+          <label>Email address<input id="regEmail" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required></label>
           <label>Password<input id="regPassword" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required></label>
           <label>Confirm password<input id="regConfirm" name="confirm" type="password" minlength="8" autocomplete="new-password" placeholder="Enter password again" required></label>
           <button class="goldbtn" type="submit" id="registerBtn">Create account</button>
         </form>
-        <p class="account-help">You will log in with your username and password. Username: 3–20 letters, numbers or underscores. New players start with <b>100 practice points</b>. Keep your password safe — there is no email recovery.</p>
+        <p class="account-help">You will log in with your username (or email) and password. Username: 3–20 letters, numbers or underscores. New players start with <b>100 practice points</b>. If email verification is turned on, we send a link to your email — open it, then log in.</p>
       </div>
     </div>
     <div id="accountSignedIn" hidden>
@@ -1430,9 +1431,9 @@ let lastLoginEmail='';
 function friendlyAuthError(error){
   const m=String(error?.message||'').toLowerCase();
   if(m.includes('invalid login'))return 'Incorrect username or password.';
-  if(m.includes('not confirmed'))return 'This account still needs email confirmation. The administrator must turn off "Confirm email" in Supabase (Authentication → Providers → Email).';
+  if(m.includes('not confirmed'))return 'Please verify your email first. Open the link we sent you, then log in.';
   if(m.includes('rate limit')||m.includes('too many'))return 'Too many attempts. Please wait a minute and try again.';
-  if(m.includes('already registered'))return 'That username is already taken. Choose another or log in.';
+  if(m.includes('already registered'))return 'This email is already registered. Please log in instead.';
   if(m.includes('database error'))return 'Account setup failed on the server. The administrator needs to run keno_x_accounts.sql in Supabase, then try again.';
   if(m.includes('password')&&m.includes('characters'))return 'Choose a stronger password (at least 8 characters).';
   return String(error?.message||'Something went wrong. Please try again.');
@@ -1499,29 +1500,42 @@ document.getElementById('registerForm').addEventListener('submit',async(event)=>
   event.preventDefault();
   if(!supabaseClient){accountMessage('Account service is unavailable. Refresh and try again.',true);return;}
   const username=document.getElementById('regUsername').value.trim();
+  const email=document.getElementById('regEmail').value.trim().toLowerCase();
   const password=document.getElementById('regPassword').value;
   const confirm=document.getElementById('regConfirm').value;
   if(!USERNAME_RE.test(username)){accountMessage('Username must be 3–20 characters: letters, numbers and underscores only.',true);return;}
+  if(!EMAIL_RE.test(email)){accountMessage('Enter a valid email address.',true);return;}
   if(password.length<8){accountMessage('Choose a password with at least 8 characters.',true);return;}
   if(password!==confirm){accountMessage('The passwords do not match.',true);return;}
-  const email=usernameToEmail(username);
   const button=document.getElementById('registerBtn');button.disabled=true;button.textContent='Creating account…';
   accountMessage('Creating your account…');
   try{
+    // Usernames must be unique: ask the server whether this one is already used (needs keno_x_username_login.sql).
+    try{const r=await supabaseClient.rpc('kx_login_email',{p_username:username});
+      if(!r.error&&typeof r.data==='string'&&r.data){accountMessage('That username is already taken. Choose another.',true);return;}
+    }catch(_){}
     const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{username}}});
     if(error){
       const msg=String(error.message||'').toLowerCase();
-      if(msg.includes('already registered')||msg.includes('duplicate')||msg.includes('unique')){accountMessage('That username is already taken. Choose another.',true);return;}
+      if(msg.includes('already registered')||msg.includes('already been registered')){accountMessage('This email is already registered. Please log in instead.',true);return;}
       throw error;
     }
     // An existing user comes back with no identities (and no error) when email confirmation is on.
     if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){
-      accountMessage('That username is already taken. Choose another.',true);return;
+      accountMessage('This email is already registered. Please log in instead.',true);return;
     }
     let session=data.session;
-    if(!session){ // some setups do not return a session on sign-up: sign in right away
+    if(!session){ // no session yet: sign in right away (works when email confirmation is off)
       const r=await supabaseClient.auth.signInWithPassword({email,password});
-      if(r.error)throw r.error;
+      if(r.error){
+        if(String(r.error.message||'').toLowerCase().includes('not confirmed')){
+          lastLoginEmail=email;event.target.reset();setAccountTab('login');
+          document.getElementById('resendBtn').hidden=false;
+          accountMessage('Almost done! We sent a verification link to '+email+'. Open it, then log in with your username and password.');
+          return;
+        }
+        throw r.error;
+      }
       session=r.data.session;
     }
     accountMessage('Account created successfully. You start with 100 practice points.');
