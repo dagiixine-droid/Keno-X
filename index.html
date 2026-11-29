@@ -247,6 +247,18 @@ html{-webkit-text-size-adjust:100%}
 .kx-mini{flex:0 0 auto;width:64px;color:#3df2ff;border-color:#3b2d70;background:#120d26}
 .kx-mini:disabled{opacity:.5}
 @media(max-width:360px){.kx-stepper button{flex-basis:36px;font-size:30px}.kx-mid input{width:54px;font-size:28px}.kx-mid small{font-size:9px}.kx-mini{width:52px;font-size:21px}}
+
+/* ===== During the draw: live board + entries with matched numbers highlighted ===== */
+#kenoGame.draw-mode{display:flex;flex-direction:column;gap:12px}
+#kenoGame.draw-mode .stack{order:1}
+#kenoGame.draw-mode #pickCard{display:block;order:2;margin:0}
+#kenoGame.draw-mode #numberGrid{pointer-events:none}
+#kenoGame.draw-mode #pickCard .kx-tools,#kenoGame.draw-mode #pickCard .kx-legend{display:none}
+#numberGrid .num.kx-mine{box-shadow:inset 0 0 0 2px #3df2ff;color:#7ff1ff}
+#numberGrid .num.kx-drawn{background:linear-gradient(#3b2d68,#241a48);color:#fff;border-color:#8b78d6;animation:ballPop .35s ease both}
+#numberGrid .num.kx-match{background:radial-gradient(circle at 35% 25%,#b8ffd7,#00e985 65%,#007a42);color:#05200f;border-color:#c8ffe0;box-shadow:0 0 14px #00e985,inset 0 0 0 2px #fff;animation:ballPop .4s ease both}
+#entriesList.live .pk:not(.hit){opacity:.4}
+#entriesList.live .pk.hit{transform:scale(1.12)}
 </style>
 </head>
 <body>
@@ -360,7 +372,7 @@ html{-webkit-text-size-adjust:100%}
     <aside class="stack">
       <section id="stakeCard" class="kx-stake">
         <div class="kx-betrow">
-          <div class="kx-stepper"><button type="button" id="betMinus" aria-label="Decrease stake">−</button><div class="kx-mid"><input id="bet" type="number" min="5" max="500" step="5" value="50" inputmode="numeric" aria-label="Stake amount"><small>CREDITS</small></div><button type="button" id="betPlus" aria-label="Increase stake">+</button></div>
+          <div class="kx-stepper"><button type="button" id="betMinus" aria-label="Decrease stake">−</button><div class="kx-mid"><input id="bet" type="number" min="5" max="500" step="5" value="5" inputmode="numeric" aria-label="Stake amount"><small>CREDITS</small></div><button type="button" id="betPlus" aria-label="Increase stake">+</button></div>
           <button type="button" class="kx-mini" id="betX2">X2</button>
           <button type="button" class="kx-mini" id="betMax">MAX</button>
         </div>
@@ -386,7 +398,7 @@ html{-webkit-text-size-adjust:100%}
   </div>
   <div class="kx-panel" id="kxPanelStats" data-kxpanel="stats" hidden>
     <div class="stat"><span>Numbers picked</span><strong id="pickCount">0</strong></div>
-    <div class="stat"><span>Your stake</span><strong id="stakeShown">50</strong></div>
+    <div class="stat"><span>Your stake</span><strong id="stakeShown">5</strong></div>
     <div class="stat"><span>Games played</span><strong id="gamesShown">—</strong></div>
     <div class="stat"><span>Max possible win</span><strong id="maxWin">—</strong></div>
     <div class="stat"><span>Hot numbers</span><strong id="kxHotList">—</strong></div>
@@ -1899,6 +1911,22 @@ renderWalletStats();
     $('betMax').addEventListener('click',()=>setBet(typeof balance==='number'&&balance>=MIN_STAKE?Math.min(MAX_STAKE,Math.floor(balance/STAKE_STEP)*STAKE_STEP):MAX_STAKE));
     document.querySelectorAll('#betMinus,#betPlus,#betX2,#betMax').forEach(el=>{el.disabled=bet.disabled;});
     new MutationObserver(()=>{document.querySelectorAll('#betMinus,#betPlus,#betX2,#betMax').forEach(el=>{el.disabled=bet.disabled;});}).observe(bet,{attributes:true,attributeFilter:['disabled']});
+    // live board: show the player's entry numbers, the numbers drawn so far and the matches
+    function paintBoard(){
+      try{
+        const btns=document.querySelectorAll('#numberGrid .num');if(!btns.length)return;
+        let mine=myPickSet();
+        if(mine.size)window.kxMine={round:currentRound,set:new Set(mine)};
+        else if(window.kxMine&&window.kxMine.round===currentRound)mine=window.kxMine.set;
+        const drawn=new Set(scheduledDrawNumbers.slice(0,revealCount));
+        btns.forEach((b,i)=>{const n=i+1,d=drawn.has(n),m=mine.has(n);
+          b.classList.toggle('kx-mine',m);b.classList.toggle('kx-drawn',d);b.classList.toggle('kx-match',d&&m);});
+        const host=$('entriesList');if(host)host.classList.toggle('live',revealCount>0);
+      }catch(e){}
+    }
+    const baseRender=window.renderEntries;
+    window.renderEntries=function(){const r=baseRender.apply(this,arguments);paintBoard();return r};
+    paintBoard();
     // hot / cold dots from the recent completed draws
     let hcKey='';
     function hotCold(){
