@@ -249,14 +249,6 @@ html{-webkit-text-size-adjust:100%}
 @media(max-width:360px){.kx-stepper button{flex-basis:36px;font-size:30px}.kx-mid input{width:54px;font-size:28px}.kx-mid small{font-size:9px}.kx-mini{width:52px;font-size:21px}}
 
 /* ===== During the draw: live board + entries with matched numbers highlighted ===== */
-#kenoGame.draw-mode{display:flex;flex-direction:column;gap:12px}
-#kenoGame.draw-mode .stack{order:1}
-#kenoGame.draw-mode #pickCard{display:block;order:2;margin:0}
-#kenoGame.draw-mode #numberGrid{pointer-events:none}
-#kenoGame.draw-mode #pickCard .kx-tools,#kenoGame.draw-mode #pickCard .kx-legend{display:none}
-#numberGrid .num.kx-mine{box-shadow:inset 0 0 0 2px #3df2ff;color:#7ff1ff}
-#numberGrid .num.kx-drawn{background:linear-gradient(#3b2d68,#241a48);color:#fff;border-color:#8b78d6;animation:ballPop .35s ease both}
-#numberGrid .num.kx-match{background:radial-gradient(circle at 35% 25%,#b8ffd7,#00e985 65%,#007a42);color:#05200f;border-color:#c8ffe0;box-shadow:0 0 14px #00e985,inset 0 0 0 2px #fff;animation:ballPop .4s ease both}
 #entriesList.live .pk:not(.hit){opacity:.4}
 #entriesList.live .pk.hit{transform:scale(1.12)}
 </style>
@@ -1915,12 +1907,7 @@ renderWalletStats();
     function paintBoard(){
       try{
         const btns=document.querySelectorAll('#numberGrid .num');if(!btns.length)return;
-        let mine=myPickSet();
-        if(mine.size)window.kxMine={round:currentRound,set:new Set(mine)};
-        else if(window.kxMine&&window.kxMine.round===currentRound)mine=window.kxMine.set;
-        const drawn=new Set(scheduledDrawNumbers.slice(0,revealCount));
-        btns.forEach((b,i)=>{const n=i+1,d=drawn.has(n),m=mine.has(n);
-          b.classList.toggle('kx-mine',m);b.classList.toggle('kx-drawn',d);b.classList.toggle('kx-match',d&&m);});
+        btns.forEach(b=>b.classList.remove('kx-mine','kx-drawn','kx-match'));
         const host=$('entriesList');if(host)host.classList.toggle('live',revealCount>0);
       }catch(e){}
     }
